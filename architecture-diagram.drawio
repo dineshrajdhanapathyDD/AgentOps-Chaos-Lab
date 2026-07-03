@@ -1,0 +1,248 @@
+<mxfile host="65bd71144e">
+    <diagram id="chaos-lab-arch" name="AgentOps Chaos Lab Architecture">
+        <mxGraphModel dx="536" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="63" value="&lt;b&gt;AgentOps Chaos Lab&amp;nbsp; Architecture&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=20;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="660" y="130" width="360" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="64" value="Chaos Engine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontStyle=1;fontSize=14;dashed=1;dashPattern=5 5;opacity=40;" vertex="1" parent="1">
+                    <mxGeometry x="200" y="190" width="580" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="65" value="&lt;b&gt;Failure Library&lt;/b&gt;&lt;br&gt;16 Types&lt;br&gt;6 Categories" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="230" width="130" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="66" value="&lt;b&gt;Injector&lt;/b&gt;&lt;br&gt;Simulated + Live&lt;br&gt;Rollback Support" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+                    <mxGeometry x="370" y="230" width="130" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="67" value="&lt;b&gt;Monitor&lt;/b&gt;&lt;br&gt;Signal Scanning&lt;br&gt;Correlation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+                    <mxGeometry x="520" y="230" width="130" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="68" value="&lt;b&gt;CLI&lt;/b&gt;&lt;br&gt;Rich Output&lt;br&gt;Demo Mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+                    <mxGeometry x="670" y="230" width="95" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="69" value="AWS Cloud (us-east-1)&amp;nbsp;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=13;dashed=1;dashPattern=5 5;opacity=40;" vertex="1" parent="1">
+                    <mxGeometry x="840" y="190" width="560" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="70" value="&lt;b&gt;Lambda&lt;/b&gt;&lt;br&gt;chaos-lab-handler&lt;br&gt;(5s timeout)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="860" y="230" width="130" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="71" value="&lt;b&gt;CloudWatch&lt;/b&gt;&lt;br&gt;Alarms + Metrics&lt;br&gt;Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="1010" y="230" width="120" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="72" value="&lt;b&gt;CloudTrail&lt;/b&gt;&lt;br&gt;API Events&lt;br&gt;Audit Log" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="1150" y="230" width="110" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="73" value="&lt;b&gt;IAM + Secrets&lt;/b&gt;&lt;br&gt;Roles / Policies&lt;br&gt;Secrets Manager" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="1280" y="230" width="100" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="74" value="&lt;b&gt;MCP Server&lt;/b&gt;&lt;br&gt;8 Tools&lt;br&gt;stdio JSON-RPC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+                    <mxGeometry x="200" y="415" width="130" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="75" value="&lt;b&gt;Planner / Orchestrator Agent&lt;/b&gt;&lt;br&gt;Receives incidents • Dispatches agents by category • Correlates findings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="420" y="420" width="560" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="76" value="&lt;b&gt;Slack&lt;/b&gt;&lt;br&gt;Block Kit Alerts&lt;br&gt;#chaos-lab-alerts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+                    <mxGeometry x="1200" y="420" width="130" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="77" value="Specialized Investigation Agents" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontStyle=1;fontSize=14;dashed=1;dashPattern=5 5;opacity=40;" vertex="1" parent="1">
+                    <mxGeometry x="190" y="540" width="1070" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="78" value="&lt;b&gt;Infrastructure&lt;/b&gt;&lt;br&gt;Agent&lt;br&gt;&lt;font color=&quot;#666&quot;&gt;ECS, Lambda&lt;br&gt;Networking&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="590" width="150" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="79" value="&lt;b&gt;Security&lt;/b&gt;&lt;br&gt;Agent&lt;br&gt;&lt;font color=&quot;#666&quot;&gt;IAM, Secrets&lt;br&gt;CloudTrail&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+                    <mxGeometry x="390" y="590" width="150" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="80" value="&lt;b&gt;Cost&lt;/b&gt;&lt;br&gt;Agent&lt;br&gt;&lt;font color=&quot;#666&quot;&gt;Waste, Budget&lt;br&gt;Optimization&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+                    <mxGeometry x="560" y="590" width="150" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="81" value="&lt;b&gt;Deployment&lt;/b&gt;&lt;br&gt;Agent&lt;br&gt;&lt;font color=&quot;#666&quot;&gt;CFN Drift&lt;br&gt;Images, Artifacts&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+                    <mxGeometry x="730" y="590" width="150" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="82" value="&lt;b&gt;MCP Health&lt;/b&gt;&lt;br&gt;Agent&lt;br&gt;&lt;font color=&quot;#666&quot;&gt;Connectivity&lt;br&gt;Schemas, Context&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+                    <mxGeometry x="900" y="590" width="150" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="83" value="&lt;b&gt;Recovery&lt;/b&gt;&lt;br&gt;Agent&lt;br&gt;&lt;font color=&quot;#666&quot;&gt;Recovery Plan&lt;br&gt;Runbook Steps&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+                    <mxGeometry x="1070" y="590" width="150" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="84" value="&lt;b&gt;Runbooks&lt;/b&gt;&lt;br&gt;MCP Recovery&lt;br&gt;Lambda Timeout&lt;br&gt;IAM / CFN Drift" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+                    <mxGeometry x="1420" y="590" width="120" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="85" value="&lt;b&gt;Unified Root Cause Report&lt;/b&gt;&lt;br&gt;Markdown / JSON / HTML • Timeline • Recovery Plan • Prevention" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="360" y="770" width="560" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="86" value="&lt;b&gt;AWS DevOps Agent&lt;/b&gt;&lt;br&gt;Real-time Cloud Investigation&lt;br&gt;Validates findings against live telemetry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+                    <mxGeometry x="990" y="770" width="300" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="87" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;" edge="1" parent="1" source="65" target="66">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="88" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;" edge="1" parent="1" source="66" target="67">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="89" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;" edge="1" parent="1" source="67" target="68">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="90" value="Injects Failures" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeWidth=2;strokeColor=#b85450;fontColor=#b85450;exitX=0.575;exitY=-0.035;entryX=0;entryY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;flowAnimation=1;" edge="1" parent="1" source="66" target="70">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="445" y="220"/>
+                            <mxPoint x="830" y="220"/>
+                            <mxPoint x="830" y="270"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="91" value="Scans Signals" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeWidth=2;strokeColor=#6c8ebf;fontColor=#6c8ebf;exitX=0.43;exitY=1.035;entryX=0.75;entryY=1;entryDx=0;entryDy=0;exitDx=0;exitDy=0;exitPerimeter=0;flowAnimation=1;" edge="1" parent="1" source="71" target="67">
+                    <mxGeometry x="-0.257" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1062" y="330"/>
+                            <mxPoint x="618" y="330"/>
+                        </Array>
+                        <mxPoint x="1060" y="320" as="sourcePoint"/>
+                        <mxPoint x="617.46" y="320" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="92" value="Incident" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#82b366;fontColor=#82b366;" edge="1" parent="1" source="67" target="75">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="93" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;" edge="1" parent="1" source="75" target="78">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="700" y="490"/>
+                            <mxPoint x="295" y="490"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="94" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;" edge="1" parent="1" source="75" target="79">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="95" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;" edge="1" parent="1" source="75" target="80">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="700" y="535"/>
+                            <mxPoint x="610" y="535"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="96" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;" edge="1" parent="1" source="75" target="81">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="700" y="535"/>
+                            <mxPoint x="840" y="535"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="97" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;" edge="1" parent="1" source="75" target="82">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="98" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;" edge="1" parent="1" source="75" target="83">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1145" y="470"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="99" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;" edge="1" parent="1" source="78" target="85">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="100" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;" edge="1" parent="1" source="79" target="85">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="101" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;" edge="1" parent="1" source="80" target="85">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="102" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;" edge="1" parent="1" source="81" target="85">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="103" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;" edge="1" parent="1" source="82" target="85">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="104" value="Findings" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#9673a6;fontColor=#9673a6;" edge="1" parent="1" source="83" target="85">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1145" y="740"/>
+                            <mxPoint x="640" y="740"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="105" value="Alerts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeColor=#9673a6;fontColor=#9673a6;flowAnimation=1;" edge="1" parent="1" source="75" target="76">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1020" y="440"/>
+                            <mxPoint x="1020" y="440"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="106" value="Tools" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#666666;fontColor=#666666;" edge="1" parent="1" source="74" target="75">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="107" value="Follows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeColor=#666666;fontColor=#666666;flowAnimation=1;" edge="1" parent="1" source="83" target="84">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1270" y="635"/>
+                            <mxPoint x="1270" y="635"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="108" value="Validates / Extends" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;strokeWidth=2;strokeColor=#82b366;fontColor=#82b366;flowAnimation=1;" edge="1" parent="1" source="85" target="86">
+                    <mxGeometry x="0.4286" y="-10" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="109" value="Queries Real Telemetry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeWidth=2;strokeColor=#6c8ebf;fontColor=#6c8ebf;" edge="1" parent="1" source="86" target="69">
+                    <mxGeometry x="0.3333" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                        <Array as="points">
+                            <mxPoint x="1360" y="800"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="110" value="&lt;font color=&quot;#b85450&quot;&gt;16 failure types • 6 categories&lt;br&gt;Simulated + Live modes&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="320" width="180" height="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="111" value="&lt;font color=&quot;#82b366&quot;&gt;Dispatches based on&lt;br&gt;failure category&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="420" y="490" width="130" height="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="112" value="&lt;font color=&quot;#9673a6&quot;&gt;AgentFinding: severity + confidence&lt;br&gt;+ evidence + recommendations&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="200" y="720" width="210" height="35" as="geometry"/>
+                </mxCell>
+                <mxCell id="113" value="&lt;font color=&quot;#6c8ebf&quot;&gt;Real CloudWatch Metrics&lt;br&gt;Real CloudTrail Events&lt;br&gt;Real Lambda / IAM State&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="1190" y="840" width="150" height="45" as="geometry"/>
+                </mxCell>
+                <mxCell id="114" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" vertex="1" parent="1">
+                    <mxGeometry x="200" y="870" width="420" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="115" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="210" y="875" width="60" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="116" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="905" width="20" height="14" as="geometry"/>
+                </mxCell>
+                <mxCell id="117" value="Chaos Engine (injection + monitoring)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="250" y="902" width="220" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="118" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="925" width="20" height="14" as="geometry"/>
+                </mxCell>
+                <mxCell id="119" value="AWS Cloud Resources (real deployed infrastructure)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="250" y="922" width="270" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="120" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="945" width="20" height="14" as="geometry"/>
+                </mxCell>
+                <mxCell id="121" value="Specialized Investigation Agents (AI-powered)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="250" y="942" width="260" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="122" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="965" width="20" height="14" as="geometry"/>
+                </mxCell>
+                <mxCell id="123" value="Orchestration + AWS DevOps Agent (coordination)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;rounded=1;" vertex="1" parent="1">
+                    <mxGeometry x="250" y="962" width="270" height="20" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -1,0 +1,237 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'AgentOps Chaos Lab - Minimal Stack for DevOps Agent Investigation'
+
+# This is a MINIMAL stack to create real resources the DevOps Agent can investigate.
+# Cost: ~$0 (Lambda + CloudWatch only, no ECS/Fargate to avoid charges)
+
+Resources:
+  # --- Lambda Function (FREE TIER: 1M requests/month) ---
+  ChaosLabHandlerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: chaos-lab-execution-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: ChaosLabAgentPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - cloudwatch:PutMetricData
+                  - cloudwatch:GetMetricData
+                  - cloudwatch:DescribeAlarms
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: '*'
+
+  # Lambda function - the one we'll break with time.sleep(60)
+  ChaosLabHandler:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: chaos-lab-handler
+      Runtime: python3.12
+      Handler: index.lambda_handler
+      Timeout: 5
+      MemorySize: 256
+      Role: !GetAtt ChaosLabHandlerRole.Arn
+      Code:
+        ZipFile: |
+          import json
+          import time
+          import os
+
+          def lambda_handler(event, context):
+              """
+              Chaos Lab Handler - Normal operation.
+              To inject failure: add time.sleep(60) above the return.
+              """
+              return {
+                  'statusCode': 200,
+                  'body': json.dumps({
+                      'status': 'healthy',
+                      'service': 'chaos-lab-handler',
+                      'version': '1.0.0',
+                      'remaining_time_ms': context.get_remaining_time_in_millis()
+                  })
+              }
+
+  # Lambda that simulates CPU spike (yes > /dev/null equivalent)
+  ChaosLabCPUSpikeFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: chaos-lab-cpu-spike
+      Runtime: python3.12
+      Handler: index.lambda_handler
+      Timeout: 30
+      MemorySize: 512
+      Role: !GetAtt ChaosLabHandlerRole.Arn
+      Code:
+        ZipFile: |
+          import json
+          import time
+
+          def lambda_handler(event, context):
+              """CPU spike simulation - burns CPU for specified duration."""
+              duration = event.get('duration', 5)
+              start = time.time()
+              # CPU-intensive work
+              count = 0
+              while time.time() - start < duration:
+                  count += sum(i*i for i in range(1000))
+              return {
+                  'statusCode': 200,
+                  'body': json.dumps({
+                      'status': 'completed',
+                      'duration': time.time() - start,
+                      'iterations': count
+                  })
+              }
+
+  # --- CloudWatch Alarms (FREE: up to 10 alarms) ---
+  LambdaDurationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ChaosLab-LambdaDuration
+      AlarmDescription: Lambda function approaching or exceeding timeout
+      MetricName: Duration
+      Namespace: AWS/Lambda
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ChaosLabHandler
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 4500
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  LambdaErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ChaosLab-LambdaErrors
+      AlarmDescription: Lambda function invocation errors
+      MetricName: Errors
+      Namespace: AWS/Lambda
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ChaosLabHandler
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  LambdaThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ChaosLab-LambdaThrottles
+      AlarmDescription: Lambda function being throttled
+      MetricName: Throttles
+      Namespace: AWS/Lambda
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ChaosLabHandler
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  # --- Custom Metrics Namespace ---
+  ChaosLabDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: ChaosLab-Overview
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "chaos-lab-handler"],
+                  ["AWS/Lambda", "Errors", "FunctionName", "chaos-lab-handler"],
+                  ["AWS/Lambda", "Invocations", "FunctionName", "chaos-lab-handler"]
+                ],
+                "period": 60,
+                "region": "${AWS::Region}",
+                "title": "Chaos Lab Handler - Metrics"
+              }
+            },
+            {
+              "type": "alarm",
+              "x": 12, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "alarms": [
+                  "${LambdaDurationAlarm.Arn}",
+                  "${LambdaErrorAlarm.Arn}",
+                  "${LambdaThrottleAlarm.Arn}"
+                ],
+                "title": "Chaos Lab - Alarm Status"
+              }
+            }
+          ]
+        }
+
+  # --- Secrets Manager (for secret deletion test) ---
+  ChaosLabSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: chaos-lab/database-credentials
+      Description: Chaos Lab test secret - used for failure injection testing
+      SecretString: !Sub |
+        {
+          "username": "chaos_lab_user",
+          "password": "test-password-not-real",
+          "host": "chaos-lab-db.cluster-xyz.us-east-1.rds.amazonaws.com",
+          "port": 5432,
+          "dbname": "chaoslab"
+        }
+
+Outputs:
+  LambdaFunctionArn:
+    Description: ARN of the chaos lab handler function
+    Value: !GetAtt ChaosLabHandler.Arn
+    Export:
+      Name: ChaosLab-HandlerArn
+
+  CPUSpikeFunctionArn:
+    Description: ARN of the CPU spike function
+    Value: !GetAtt ChaosLabCPUSpikeFunction.Arn
+    Export:
+      Name: ChaosLab-CPUSpikeArn
+
+  ExecutionRoleArn:
+    Description: ARN of the execution role
+    Value: !GetAtt ChaosLabHandlerRole.Arn
+    Export:
+      Name: ChaosLab-RoleArn
+
+  DashboardURL:
+    Description: CloudWatch Dashboard URL
+    Value: !Sub 'https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=ChaosLab-Overview'
+
+  SecretArn:
+    Description: ARN of test secret
+    Value: !Ref ChaosLabSecret

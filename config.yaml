@@ -1,0 +1,80 @@
+# AgentOps Chaos Lab Configuration
+# ----------------------------------
+
+aws:
+  region: us-east-1
+  account_id: "${AWS_ACCOUNT_ID}"
+
+# Chaos Engine Settings
+chaos_engine:
+  # How often to inject failures (seconds)
+  injection_interval: 300
+  # Max concurrent failures
+  max_concurrent_failures: 3
+  # Auto-recovery timeout (seconds)
+  recovery_timeout: 600
+  # Enabled failure categories
+  enabled_categories:
+    - mcp_failures
+    - iam_failures
+    - deployment_failures
+    - data_failures
+    - networking_failures
+    - agent_failures
+
+# Agent Configuration
+agents:
+  orchestrator:
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+    max_turns: 20
+    timeout: 300
+  infrastructure:
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+    max_turns: 10
+    timeout: 120
+  security:
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+    max_turns: 10
+    timeout: 120
+  cost:
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+    max_turns: 10
+    timeout: 120
+  deployment:
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+    max_turns: 10
+    timeout: 120
+  mcp_health:
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+    max_turns: 10
+    timeout: 120
+  recovery:
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+    max_turns: 15
+    timeout: 180
+
+# Notifications
+notifications:
+  slack:
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    channel: "#chaos-lab-alerts"
+    enabled: true
+  cloudwatch:
+    namespace: "AgentOps/ChaosLab"
+    alarm_prefix: "ChaosLab-"
+
+# MCP Server Configuration
+mcp_servers:
+  health_check_interval: 30
+  servers:
+    - name: "aws-devops"
+      endpoint: "localhost:8080"
+    - name: "documentation"
+      endpoint: "localhost:8081"
+
+# Reporting
+reports:
+  output_dir: "./reports"
+  format: "markdown"
+  include_timeline: true
+  include_evidence: true

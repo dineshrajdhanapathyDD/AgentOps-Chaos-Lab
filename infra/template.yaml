@@ -1,0 +1,305 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'AgentOps Chaos Lab - Infrastructure Stack'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, staging, prod]
+  
+  VpcCidr:
+    Type: String
+    Default: '10.0.0.0/16'
+
+  MCPServerImageTag:
+    Type: String
+    Default: 'latest'
+
+  AgentModelId:
+    Type: String
+    Default: 'us.anthropic.claude-sonnet-4-20250514'
+
+Resources:
+  # --- VPC ---
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: !Sub 'chaos-lab-${Environment}'
+
+  PublicSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: '10.0.1.0/24'
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: true
+
+  PublicSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: '10.0.2.0/24'
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: true
+
+  # --- Security Groups ---
+  MCPServerSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MCP Server security group
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourceSecurityGroupId: !Ref AgentsSG
+      Tags:
+        - Key: Name
+          Value: chaos-lab-mcp-sg
+
+  AgentsSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Agent tasks security group
+      VpcId: !Ref VPC
+      Tags:
+        - Key: Name
+          Value: chaos-lab-agents-sg
+
+  # --- ECS Cluster ---
+  ECSCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub 'chaos-lab-${Environment}'
+      ClusterSettings:
+        - Name: containerInsights
+          Value: enabled
+
+  # --- IAM Roles ---
+  AgentExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub 'chaos-lab-execution-role-${Environment}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: ChaosLabAgentPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - cloudwatch:GetMetricData
+                  - cloudwatch:DescribeAlarms
+                  - cloudwatch:PutMetricData
+                  - logs:FilterLogEvents
+                  - logs:GetLogEvents
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - ecs:DescribeServices
+                  - ecs:DescribeTasks
+                  - ecs:ListTasks
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - cloudtrail:LookupEvents
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:chaos-lab/*'
+
+  # --- ECS Task Definitions ---
+  MCPServerTaskDef:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: chaos-lab-mcp-server
+      Cpu: '512'
+      Memory: '1024'
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt AgentExecutionRole.Arn
+      TaskRoleArn: !GetAtt AgentExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: mcp-server
+          Image: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/chaos-lab:${MCPServerImageTag}'
+          PortMappings:
+            - ContainerPort: 8080
+              Protocol: tcp
+          HealthCheck:
+            Command: ['CMD-SHELL', 'curl -f http://localhost:8080/health || exit 1']
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref MCPServerLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: mcp
+
+  AgentTaskDef:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: chaos-lab-agents
+      Cpu: '1024'
+      Memory: '2048'
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt AgentExecutionRole.Arn
+      TaskRoleArn: !GetAtt AgentExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: agent-orchestrator
+          Image: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/chaos-lab-agents:latest'
+          Environment:
+            - Name: MODEL_ID
+              Value: !Ref AgentModelId
+            - Name: MCP_SERVER_URL
+              Value: 'http://mcp-server.chaos-lab.local:8080'
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref AgentLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: agents
+
+  # --- ECS Services ---
+  MCPServerService:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: chaos-lab-mcp-server
+      Cluster: !Ref ECSCluster
+      TaskDefinition: !Ref MCPServerTaskDef
+      DesiredCount: 2
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          Subnets: [!Ref PublicSubnet1, !Ref PublicSubnet2]
+          SecurityGroups: [!Ref MCPServerSG]
+      ServiceRegistries:
+        - RegistryArn: !GetAtt MCPServiceDiscovery.Arn
+
+  # --- Service Discovery ---
+  ServiceDiscoveryNamespace:
+    Type: AWS::ServiceDiscovery::PrivateDnsNamespace
+    Properties:
+      Name: chaos-lab.local
+      Vpc: !Ref VPC
+
+  MCPServiceDiscovery:
+    Type: AWS::ServiceDiscovery::Service
+    Properties:
+      Name: mcp-server
+      NamespaceId: !Ref ServiceDiscoveryNamespace
+      DnsConfig:
+        DnsRecords:
+          - Type: A
+            TTL: 10
+
+  # --- CloudWatch ---
+  MCPServerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/ecs/chaos-lab-mcp-server
+      RetentionInDays: 14
+
+  AgentLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/ecs/chaos-lab-agents
+      RetentionInDays: 14
+
+  # --- Lambda (for chaos injection) ---
+  ChaosHandlerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: chaos-lab-handler
+      Runtime: python3.12
+      Handler: handler.lambda_handler
+      Timeout: 5
+      MemorySize: 256
+      Role: !GetAtt AgentExecutionRole.Arn
+      Code:
+        ZipFile: |
+          import json
+          def lambda_handler(event, context):
+              return {
+                  'statusCode': 200,
+                  'body': json.dumps({'status': 'healthy', 'service': 'chaos-lab'})
+              }
+
+  # --- CloudWatch Alarms ---
+  LambdaDurationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ChaosLab-LambdaDuration
+      MetricName: Duration
+      Namespace: AWS/Lambda
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ChaosHandlerFunction
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 4500
+      ComparisonOperator: GreaterThanThreshold
+      AlarmDescription: Lambda function approaching timeout
+
+  API5XXAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ChaosLab-API5XX
+      MetricName: 5XXError
+      Namespace: AWS/ApiGateway
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 2
+      Threshold: 10
+      ComparisonOperator: GreaterThanThreshold
+      AlarmDescription: API Gateway 5XX error rate elevated
+
+  ECSHealthAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ChaosLab-ECSHealth
+      MetricName: RunningTaskCount
+      Namespace: ECS/ContainerInsights
+      Dimensions:
+        - Name: ServiceName
+          Value: chaos-lab-mcp-server
+        - Name: ClusterName
+          Value: !Ref ECSCluster
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      AlarmDescription: MCP server has fewer than 1 running task
+
+Outputs:
+  ClusterName:
+    Value: !Ref ECSCluster
+  MCPServerServiceArn:
+    Value: !Ref MCPServerService
+  LambdaFunctionArn:
+    Value: !GetAtt ChaosHandlerFunction.Arn
+  AgentRoleArn:
+    Value: !GetAtt AgentExecutionRole.Arn
